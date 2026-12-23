@@ -1,0 +1,10 @@
+# Compiled binaries
+build/
+tensor_test
+
+# Object files
+*.o
+*.out
+
+# macOS files
+.DS_Storeg
