@@ -35,7 +35,7 @@ Tensor::Tensor(std::vector<double> values, std::vector<std::size_t> shape) : dat
 
 Tensor Tensor::operator+(const Tensor& other) const{
     if(shape_!=other.shape_){
-        throw std::invalid_argument("the tensor shapes must match");
+        throw std::invalid_argument("the tensors shapes must match");
     }
 
     std::vector<double> result(data_.size());
@@ -47,4 +47,50 @@ Tensor Tensor::operator+(const Tensor& other) const{
     return Tensor(std::move(result),shape_); // passing the result to the constructor
     // should not move shape_, cause shape_ is a part of the current tensor too, so we only copy it
 
+}
+
+Tensor Tensor::operator*(const Tensor& other) const{
+    if(shape_!=other.shape_){
+        throw std::invalid_argument("the tensors shapes must match");
+    }
+
+    std::vector<double> result(data_.size());
+
+    for(std::size_t i = 0; i < data_.size(); i++){
+        result[i] = data_[i] * other.data_[i];
+    }
+
+    return Tensor(std::move(result),shape_);
+}
+
+Tensor Tensor::matmul(const Tensor& other) const {
+    if(shape_.size()!=2 || other.shape_.size()!=2){
+        throw std::invalid_argument("the matrix must be a 2d matrix");
+    }
+
+    if(shape_[1]!=other.shape_[0]){
+        throw std::invalid_argument("matrix dimensions are incompatible");
+    }
+
+    if (other.shape_[1] != 0 &&
+    shape_[0] > std::numeric_limits<std::size_t>::max()
+                 / other.shape_[1]) {
+    throw std::overflow_error("Matrix result dimensions overflow");
+}
+
+    std::vector<double> result(shape_[0] * other.shape_[1]);
+
+    for (std::size_t i = 0; i < shape_[0]; i++) {
+        for (std::size_t j = 0; j < other.shape_[1]; j++) {
+            double sum = 0; // Accumulator for C[i][j]
+
+            for (std::size_t k = 0; k < shape_[1]; k++) {
+                sum += data_[i * shape_[1] + k] * other.data_[k * other.shape_[1] + j];
+            }
+
+            result[i * other.shape_[1] + j] = sum;
+        }
+    }
+
+    return Tensor(std::move(result),{shape_[0], other.shape_[1]});
 }

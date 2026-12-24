@@ -13,4 +13,8 @@ public:
            std::vector<std::size_t> shape);
 
     Tensor operator+(const Tensor& other) const;
+
+    Tensor operator*(const Tensor& other) const;
+
+    Tensor matmul(const Tensor& other) const;
 };
