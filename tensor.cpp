@@ -94,3 +94,53 @@ Tensor Tensor::matmul(const Tensor& other) const {
 
     return Tensor(std::move(result),{shape_[0], other.shape_[1]});
 }
+
+const std::vector<std::size_t>& Tensor::shape() const {
+    return shape_;
+}
+
+std::size_t Tensor::numel() const{
+    return data_.size();
+}
+
+double& Tensor::at(const std::vector<std::size_t>& indices){
+
+    if(shape_.size()!=indices.size()){
+        throw std::out_of_range("invalid dimensions");
+    }
+
+    for(std::size_t i  = 0;i<shape_.size();i++){
+        if(shape_[i]<=indices[i]){
+            throw std::out_of_range("indices exceeds dimension of the vector");
+        }
+    }
+
+    std::size_t flat_index = 0;
+
+    for (std::size_t i = 0; i < indices.size(); i++) {
+        flat_index = flat_index * shape_[i] + indices[i];
+    }
+
+    return data_[flat_index];
+}
+
+
+const double& Tensor::at(const std::vector<std::size_t>& indices) const{
+    if(shape_.size()!=indices.size()){
+        throw std::out_of_range("invalid dimensions");
+    }
+
+    for(std::size_t i  = 0;i<shape_.size();i++){
+        if(shape_[i]<=indices[i]){
+            throw std::out_of_range("indices exceeds dimension of the vector");
+        }
+    }
+
+    std::size_t flat_index = 0;
+
+    for (std::size_t i = 0; i < indices.size(); i++) {
+        flat_index = flat_index * shape_[i] + indices[i];
+    }
+
+    return data_[flat_index];
+}

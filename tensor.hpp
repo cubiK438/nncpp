@@ -17,4 +17,13 @@ public:
     Tensor operator*(const Tensor& other) const;
 
     Tensor matmul(const Tensor& other) const;
+
+    const std::vector<std::size_t>& shape() const;
+
+    std::size_t numel() const;
+
+    double& at(const std::vector<std::size_t>& indices);
+
+    const double& at(const std::vector<std::size_t>& indices) const; // overloaded methods, 1 for modification, other for const
+
 };
