@@ -2,6 +2,7 @@
 #include <utility>
 #include <limits>
 #include <stdexcept>
+#include <iostream>
 
 Tensor::Tensor(std::vector<double> values, std::vector<std::size_t> shape) : data_(std::move(values)), shape_(std::move(shape)) {
     std::size_t product = 1;
@@ -143,4 +144,58 @@ const double& Tensor::at(const std::vector<std::size_t>& indices) const{
     }
 
     return data_[flat_index];
+}
+
+void Tensor::print() const{
+    if(shape_.empty()){
+        std::cout << "Tensor(shape = [] )\n";
+        std::cout << data_[0] << "\n";
+        return;
+    }
+
+    if(shape_.size() == 1 && shape_[0] == 0){
+        std::cout << "Empty vector \n";
+        return;
+    }
+
+    if(shape_.size() == 1){
+        std::cout << "Tensor(shape = [" << shape_[0] << "])\n";
+
+        std::cout << "[ ";
+        
+        for(std::size_t i = 0;i<data_.size();i++){
+            std::cout << data_[i] << (i + 1 < data_.size() ? ", " : "");
+        }
+
+        std::cout << "] \n";
+
+        return;
+    }
+
+    if (shape_.size() == 2) {
+    std::cout << "Tensor(shape = [" << shape_[0]
+              << ", " << shape_[1] << "])\n";
+
+    std::cout << "[\n";
+
+    for (std::size_t i = 0; i < shape_[0]; i++) {
+        std::cout << "    [";
+
+        for (std::size_t j = 0; j < shape_[1]; j++) {
+            std::cout << at({i, j});
+
+            if (j + 1 < shape_[1])
+                std::cout << ", ";
+        }
+
+        std::cout << "]";
+
+        if (i + 1 < shape_[0])
+            std::cout << ",";
+
+        std::cout << "\n";
+    }
+
+    std::cout << "]\n";
+    }
 }
